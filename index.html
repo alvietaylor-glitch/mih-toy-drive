@@ -193,7 +193,8 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:24px;lin
       <button class="bigbtn scan" data-go="scan">📷 Scan Inventory</button>
       <button class="bigbtn co" data-go="checkout">🎁 Family Checkout</button>
     </div>
-    <div class="bigbtns" style="margin:0 0 10px">
+    <a class="btn btn-pine" href="https://docs.google.com/spreadsheets/d/1gz_1kit9Mg_C_JfK9owgFiEWqdSu5XpLqJWGEoMeIz4/edit#gid=26121900" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin:10px 0">😇 Angel Dashboard · Private</a>
+        <div class="bigbtns" style="margin:0 0 10px">
       <button class="bigbtn" data-go="scanin" style="background:var(--pine);min-height:60px;font-size:1.02rem;padding:10px">⬇️ Scan In<small>Toys coming in — donations &amp; purchases</small></button>
       <button class="bigbtn" data-go="lookup" style="background:var(--banner1);min-height:60px;font-size:1.02rem;padding:10px">🔎 Product Lookup<small>What is it &amp; do we have another one? — look only</small></button>
     </div>
@@ -1323,6 +1324,17 @@ function famSearchErrText(err){
 /* Results list: guardian name + Family ID only — phone numbers are never
    shown in a results list. The full record (phone included) opens only
    when a logged-in volunteer taps one family. */
+function angelFamilyLink(f){
+  if(!f || !f.bridge) return "";
+  var m=/^(F26-|NEW-R)([0-9]+)$/.exec(String(f.code||"").trim());
+  var num=m?Number(m[2]):0, offset=m&&m[1]==="NEW-R"?300:0;
+  var href="https://docs.google.com/spreadsheets/d/1gz_1kit9Mg_C_JfK9owgFiEWqdSu5XpLqJWGEoMeIz4/edit#gid=26121900", label="Open Angel Dashboard";
+  if(num>=1 && num<=(offset?400:300)){
+    href="https://docs.google.com/spreadsheets/d/1gz_1kit9Mg_C_JfK9owgFiEWqdSu5XpLqJWGEoMeIz4/edit#gid=26121902&range=A"+(offset+num+1)+":F"+(offset+num+1);
+    label="Angel status · "+m[0];
+  }
+  return '<a class="btn btn-ghost" style="display:block;text-align:center;margin:10px 0" href="'+href+'" target="_blank" rel="noopener noreferrer">😇 '+label+'</a>';
+}
 function famButton(f,i,sel,onclick){
   var b=document.createElement("button"); b.className="fam"+(sel?" sel":"");
   var kidsTxt=(f.bridge&&!f.kidsLoaded)? "tap to open this family" : f.kids.length+" child(ren)";
@@ -1335,6 +1347,7 @@ function renderWalkFamList(){
   if(walkFam===null) return;
   var f=FAMS[walkFam];
   box.appendChild(famButton(f,walkFam,true,function(){ renderWalkMain(); }));
+  box.insertAdjacentHTML("beforeend",angelFamilyLink(f));
 }
 $("walkFind").addEventListener("click",function(){
   var q=$("walkCode").value, m=$("walkMsg"), box=$("walkFamList");
@@ -1761,7 +1774,7 @@ function renderElfProps(fi){
 function renderElfState(fi){
   var f=FAMS[fi], out=$("elfOut");
   var packed=f.status==="packed";
-  var h="<h3 style='margin:14px 0 4px'>"+(packed?"📦 Packed and waiting for pickup":"Approved picks — ready to pack")+"</h3>";
+  var h=angelFamilyLink(f)+"<h3 style='margin:14px 0 4px'>"+(packed?"📦 Packed and waiting for pickup":"Approved picks — ready to pack")+"</h3>";
   if(!packed) h+="<p style='color:var(--muted);font-size:.92rem;margin:0 0 6px'>Pack one child at a time: <strong>scan each gift's barcode as it goes into the bag</strong> (or tap ✓ Pack on its row). A scan that matches one of the child's picks checks it off as packed; a scan that isn't one of the picks can be added as a <strong>substitution</strong>, or left out.</p>";
   f.kids.forEach(function(kid,ki){
     h+="<div class='kid'><h4 style='margin:0 0 4px'>"+kid.name+", age "+kid.age+(kid.ageGroup?" ("+kid.ageGroup+")":"")+"</h4><p style='color:var(--muted);margin:0 0 4px'>Interests (suggested by parent): "+kid.likes.join(", ")+"</p>";
@@ -2200,6 +2213,7 @@ function renderFamList(){
   var box=$("famList"); box.innerHTML="";
   if(coFam===null) return;
   box.appendChild(famButton(FAMS[coFam],coFam,true,function(){ renderCoDetail(); }));
+  box.insertAdjacentHTML("beforeend",angelFamilyLink(FAMS[coFam]));
 }
 function selectCoFam(i){ coFam=i; coKid=0; renderFamList(); renderCoDetail(); }
 $("famFind").addEventListener("click",function(){
